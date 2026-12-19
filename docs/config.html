@@ -26,9 +26,6 @@
         .link-btn.modrinth:hover{background:#1bd96a;color:#fff}
         .link-btn.curseforge:hover{background:#f16436;color:#fff}
         .link-btn.github:hover{background:#ffffff;color:#0a0a0e}
-        .link-btn.patreon:hover{background:#ffffff;color:#0a0a0e}
-        .download-count{font-size:0.85rem;background:transparent;padding:0;border-radius:0;color:#7c7f8c;margin-left:4px;font-weight:400;transition:color 0.2s ease}
-        .link-btn:hover .download-count{color:inherit}
         .main-layout{max-width:1800px;margin:0 auto;padding:20px 28px 24px 28px;width:100%}
         .top-bar{display:flex;gap:12px;margin-bottom:16px;align-items:center}
         .back-link{display:inline-flex;align-items:center;padding:8px 16px;border-radius:6px;background:#1a1a1f;border:1px solid #2a2a30;color:#b0b3bc;text-decoration:none;font-size:0.85rem;height:38px}
@@ -114,10 +111,9 @@
     <div class="header">
         <div class="header-left"><h1 onclick="location.href='index.html'">BUB Config Editor</h1></div>
         <div class="links">
-            <a href="https://modrinth.com/mod/genderbub" target="_blank" class="link-btn modrinth" id="modrinthLink">Modrinth <span id="modrinthCount" class="download-count">—</span></a>
-            <a href="https://www.curseforge.com/minecraft/mc-mods/genderbub" target="_blank" class="link-btn curseforge" id="curseforgeLink">CurseForge <span id="curseforgeCount" class="download-count">—</span></a>
+            <a href="https://modrinth.com/mod/genderbub" target="_blank" class="link-btn modrinth" id="modrinthLink">Modrinth</a>
+            <a href="https://www.curseforge.com/minecraft/mc-mods/genderbub" target="_blank" class="link-btn curseforge" id="curseforgeLink">CurseForge</a>
             <a href="https://github.com/be-bub/genderbub" target="_blank" class="link-btn github">GitHub</a>
-            <a href="https://www.patreon.com/cw/be_bub/membership" target="_blank" class="link-btn patreon">Patreon</a>
         </div>
     </div>
     <div id="mainContainer" style="display:block">
@@ -140,8 +136,6 @@
 <script>
 let cfg, grouped=true, modCollapsed={}, sectionCollapsed={}, mobsList=[], symbols=['0','1','2','3','4','5','6','7','8','9','♂','♀','{','}','[',']',':','"',',','<','>','/','?',';','|','=','+','-','_','(',')','*','&','^','%','$','#','@','!','~','`'];
 function toggleJsonExpand(){let c=document.getElementById('jsonPreviewContent'),p=document.querySelector('.json-preview');if(c.classList.contains('expanded')){c.classList.remove('expanded');p.style.height='calc(100vh - 120px)';}else{c.classList.add('expanded');p.style.height='auto';}}
-function formatDownloads(num){if(num===undefined||num===null)return"—";if(num>=1000000)return(num/1000000).toFixed(1).replace(/\.0$/,'')+'M';if(num>=1000){let thousands=num/1000;if(thousands>=10)return Math.round(thousands)+'K';return thousands.toFixed(1).replace(/\.0$/,'')+'K';}return Math.round(num/10)*10;}
-async function fetchDownloadCounts(){try{const r=await fetch('https://api.modrinth.com/v2/project/genderbub');if(r.ok){const d=await r.json();document.getElementById('modrinthCount').innerText=formatDownloads(d.downloads||0);}}catch(e){}try{const r=await fetch('https://api.cfwidget.com/minecraft/mc-mods/genderbub');if(r.ok){const d=await r.json();document.getElementById('curseforgeCount').innerText=formatDownloads(d.downloads?.total||0);}else{const r2=await fetch('https://cursemeta.dvdfu.com/api/v1/mods/1017085');if(r2.ok){const d2=await r2.json();document.getElementById('curseforgeCount').innerText=formatDownloads(d2.downloads||0);}}}catch(e){}}
 function createFallingSymbols(){let c=document.getElementById('fallingSymbols');if(!c)return;c.innerHTML='';let n=window.innerWidth<768?80:150;for(let i=0;i<n;i++){let s=document.createElement('div');s.className='symbol';s.textContent=symbols[Math.floor(Math.random()*symbols.length)];s.style.fontSize=(12+Math.random()*10)+'px';s.style.left=Math.random()*100+'%';s.style.animationDuration=8+Math.random()*12+'s';s.style.animationDelay=Math.random()*20+'s';c.appendChild(s);}}
 function toast(msg,type='info'){let t=document.createElement('div');t.className='toast toast-'+type;t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.2s';setTimeout(()=>t.remove(),200);},2800);}
 function valid(o){return o&&typeof o=='object'&&o.settings&&o.interactions&&o.eggRules}
@@ -210,9 +204,9 @@ function deleteEgg(idx){cfg.eggRules.splice(idx,1);renderEggs();updateJsonPrevie
 function addEggRule(){let mid="modname:mobname";if(eggExists(mid)){toast('Egg rule for this mob already exists!','error');return}cfg.eggRules.push({mobId:mid,genders:["male","sterile"]});renderEggs();updateJsonPreview()}
 function updateNum(k,v){let n=parseInt(v);if(isNaN(n))n=0;if(k==='maleChance'||k==='femaleChance')n=Math.min(50,Math.max(0,n));if(k==='displayRadius')n=Math.min(128,Math.max(0,n));cfg.settings[k]=n;updateJsonPreview()}
 function updateBool(k,v){cfg.settings[k]=v;updateJsonPreview()}
-function escape(s){if(!s)return '';return s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+function escape(s){if(!s)return '';return s.replace(/[&<>]/g,m=>({'&':'&','<':'<','>':'>'}[m]))}
 window.toggleMod=toggleMod;window.toggleGroup=toggleGroup;window.toggleMobsExpand=toggleMobsExpand;window.toggleRulesExpand=toggleRulesExpand;window.toggleEggsExpand=toggleEggsExpand;window.toggleSection=toggleSection;window.toggleMob=toggleMob;window.toggleGenderOnly=toggleGenderOnly;window.addCustomMob=addCustomMob;window.updateNum=updateNum;window.updateBool=updateBool;window.updateRule=updateRule;window.updateRuleGender=updateRuleGender;window.deleteRule=deleteRule;window.addInteractionRule=addInteractionRule;window.updateEggMob=updateEggMob;window.updateEggGender=updateEggGender;window.deleteEgg=deleteEgg;window.addEggRule=addEggRule;window.editItem=editItem;window.removeItem=removeItem;window.addItem=addItem;window.renderMobs=renderMobs;window.renderRules=renderRules;window.renderEggs=renderEggs;window.updateJsonPreview=updateJsonPreview;window.toggleJsonExpand=toggleJsonExpand;window.saveConfig=saveConfig;window.resetConfig=resetConfig;
-fetchDownloadCounts();createFallingSymbols();window.addEventListener('resize',()=>createFallingSymbols());
+createFallingSymbols();window.addEventListener('resize',()=>createFallingSymbols());
 window.addEventListener('DOMContentLoaded',function(){let stored=sessionStorage.getItem('bubConfig');if(stored){try{let config=JSON.parse(stored);sessionStorage.removeItem('bubConfig');loadConfigFromData(config);}catch(e){toast('Error loading saved config: '+e.message,'error');window.location.href='index.html';}}else{let defaultCfg=getDefaultConfig();cfg=defaultCfg;mobsList=[];modCollapsed={};sectionCollapsed={};['basic','breeding','villagers','client','auto','mobs','rules','eggs'].forEach(s=>{if(sectionCollapsed[s]===undefined)sectionCollapsed[s]=false});renderEditor();updateJsonPreview();document.getElementById('saveBar').style.display='block';toast('New config created','success');}});
 </script>
 </body>
